@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ジムノート</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eaed;--surface:#f6f7f8;--ink:#17202b;--sub:#5d6875;--line:#c9cfd6;--plate:#1f5fd1;--plate-ink:#fff;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181d;--surface:#1d232a;--ink:#eceff2;--sub:#98a2ae;--line:#323b45;--plate:#6aa6ff;--plate-ink:#14181d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181d;--surface:#1d232a;--ink:#eceff2;--sub:#98a2ae;--line:#323b45;--plate:#6aa6ff;--plate-ink:#14181d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:20px 16px 120px}
+h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:34px;margin:0 0 14px;letter-spacing:.02em}
+nav{display:flex;gap:6px;margin-bottom:18px;border-bottom:2px solid var(--ink)}
+nav button{flex:1;padding:10px 0;background:none;border:0;font:inherit;font-weight:700;color:var(--sub);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--plate)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;min-height:44px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--plate);outline-offset:1px}
+.row{display:grid;grid-template-columns:24px 1fr 1fr 56px 44px;gap:8px;align-items:center;margin-top:8px}
+.row .n{font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--sub);text-align:center}
+.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:20px}
+.btn{font:inherit;font-weight:700;border-radius:4px;border:1px solid var(--ink);background:none;color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn.main{background:var(--plate);color:var(--plate-ink);border-color:var(--plate);width:100%;margin-top:14px;font-size:17px}
+.x{width:44px;padding:0;color:var(--sub);border-color:var(--line)}
+.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
+.hint b{color:var(--ink)}
+.day{font-weight:700;margin:20px 0 8px}
+.ex{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ex h3{margin:0;font-size:16px}
+.sets{margin:4px 0 0;color:var(--sub);font-size:14px}
+.empty{color:var(--sub);text-align:center;padding:28px 0}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:4px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+.tbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:2px solid var(--ink);z-index:5}
+.tbar select{width:auto;min-height:44px}.tbar .btn{padding:8px 10px}
+.tl{display:flex;align-items:baseline;gap:8px;margin-right:auto}.tl .num{font-size:34px;line-height:1}.tlab{font-size:13px;color:var(--sub)}
+.tbar.run .num{color:var(--plate)}
+.tbar.done{background:var(--plate);color:var(--plate-ink);border-top-color:var(--plate)}
+.tbar.done .num,.tbar.done .tlab{color:var(--plate-ink)}
+.tbar.done .btn{color:var(--plate-ink);border-color:var(--plate-ink)}
+.btn.go{padding:0;border-color:var(--plate);color:var(--plate)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.lvb{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.chip[aria-pressed=true],.lvb[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab{font-size:13px;color:var(--sub);margin:0 0 6px}
+.lvs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.lvb{padding:0 4px;font-size:15px}
+.tip{margin:8px 0 12px;font-size:14px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{margin-top:10px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:4px 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;margin-bottom:10px;border-color:var(--plate);color:var(--plate)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn.mini{min-height:36px;padding:4px 12px;font-size:14px;white-space:nowrap}
+dialog{width:min(520px,92vw);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dl{padding:20px}.dl h3{margin:0 0 10px;font-size:18px}.dl ol{padding-left:20px;margin:0 0 12px}.dl li{margin-bottom:6px}
+.top{margin-bottom:14px}.top h1{margin:0}
+.sw{font:inherit;font-weight:700;min-height:36px;min-width:64px;border-radius:4px;border:1px solid var(--line);background:none;color:var(--sub);cursor:pointer}
+.sw[aria-pressed=true]{background:var(--plate);color:var(--plate-ink);border-color:var(--plate)}
+.dim h3,.dim p{opacity:.55}
+.card.mine{border:2px solid var(--plate)}
+.mact{display:flex;gap:8px;margin-top:12px}.mact .btn,.mact .btn.main{flex:1;font-size:14px;padding:10px 2px;white-space:nowrap}.mact .btn.main{width:auto;margin:0}
+.sw[data-medit]{min-width:44px}
+.bar{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;margin:12px 0}
+.bl{font-weight:700}.bt{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.bf{height:100%;background:var(--plate)}.bn{text-align:right}
+.day.first{margin-top:0}
+.mlbtn{display:block;width:calc(100% - 34px);margin:0 auto 14px;font-size:17px}
+.mhd{margin-bottom:12px}#mlist h2{margin:0;font-size:20px}
+.mnav{margin-bottom:6px}.mnav .btn{min-width:48px}#mlabel{flex:1;text-align:center;font-size:18px}
+.ex.c{align-items:center}.acts{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<main>
+<div class="dh top"><h1>ジムノート</h1><button class="btn mini" id="hcbtn" data-hcinfo="1" hidden>ヘルスケア連携方法</button></div>
+<nav role="tablist">
+<button role="tab" data-t="sug" aria-selected="false">提案</button>
+<button role="tab" data-t="log" aria-selected="true">記録</button>
+<button role="tab" data-t="hist" aria-selected="false">履歴</button>
+<button role="tab" data-t="prog" aria-selected="false">成長</button>
+</nav>
+
+<section id="sug" hidden>
+<div class="day first">レベルの目安</div>
+<div class="lvs" id="lvb"></div><div id="lvd"></div>
+<div class="card"><p class="lab">鍛えたい部位</p><div class="chips" id="pchips"></div>
+<p class="lab" style="margin-top:14px">レベル</p><div class="chips" id="lchips"></div></div>
+<div id="slist"></div>
+<div class="card"><h3>種目を登録</h3><div id="mform"></div>
+<button class="btn main" id="madd">メニューに追加</button></div>
+<button class="btn mlbtn" data-mlist="1">メニュー一覧</button>
+</section>
+
+<section id="mlist" hidden><div class="dh mhd"><button class="btn mini" data-mback="1">← 提案に戻る</button><h2>メニュー一覧</h2></div><div class="card"><p class="lab">鍛えたい部位</p><div class="chips" id="mchips"></div></div><div id="mbody"></div></section>
+
+<section id="log">
+<div class="card">
+<label for="date">日付</label><input type="date" id="date">
+<label for="name" style="margin-top:12px">種目</label>
+<input id="name" list="names" placeholder="例: ベンチプレス" autocomplete="off">
+<datalist id="names"></datalist>
+<p class="hint" id="prev"></p>
+<div id="sets"></div>
+<button class="btn" id="addset" style="margin-top:12px">セットを追加</button>
+<button class="btn main" id="save">記録する</button>
+</div>
+<div id="today"></div>
+</section>
+
+<section id="hist" hidden></section>
+
+<section id="prog" hidden>
+<div class="card">
+<div class="dh mnav"><button class="btn mini" id="mprev" aria-label="前の月">◁</button><strong id="mlabel"></strong><button class="btn mini" id="mnext" aria-label="次の月">▷</button></div>
+<div id="pbody"></div>
+</div>
+</section>
+</main>
+<dialog id="hcd"><div class="dl"><h3>ヘルスケア連携の方法</h3>
+<ol><li>iPhoneの「ショートカット」アプリで新しいショートカットを作り、名前を「ジムノート記録」にします。</li>
+<li>「ショートカットの入力」を受け取る設定にし、「入力から辞書を取得」を追加します。</li>
+<li>「入力を求める」(数値)で、所要時間(分)を尋ねます。</li>
+<li>「ワークアウトを記録」を追加し、種類を「筋力トレーニング」、継続時間を手順で尋ねた値、終了日を「現在の日付」にします。</li>
+<li>履歴の「ヘルスケアに書き込む」を押すと、このショートカットが起動します。</li></ol>
+<p class="hint">ボタンが反応しないときは、このページをSafariで直接開いてから押してください。</p>
+<p class="hint">同じ日に何度も書き込むと、ヘルスケアに重複して記録されます。種目ごとの重量や回数は入りません。</p>
+<button class="btn main" data-close="1">閉じる</button></div></dialog>
+<div class="tbar" id="tbar" role="timer"><div class="tl"><span class="tlab" id="tlab">休憩</span><span class="num" id="tdisp">1:30</span></div>
+<select id="tsel" aria-label="休憩時間"><option value="60">60秒</option><option value="90">90秒</option><option value="120">120秒</option><option value="180">180秒</option></select>
+<button class="btn" id="tplus">+30秒</button><button class="btn" id="treset">リセット</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KEY="gymnote:v1",MKEY="gymnote:menu:v1",RKEY="gymnote:rest";
+const $=s=>document.querySelector(s);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const toggle=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+const volume=l=>l.reduce((a,x)=>a+x.sets.reduce((b,s)=>b+s.w*s.r,0),0);
+const spec=m=>`<span class="num">${esc(m.rep)}</span>回 × <span class="num">${esc(m.set)}</span>セット`;
+const chips=(list,attr,on,label=x=>x)=>list.map(x=>`<button class="chip" aria-pressed="${on(x)}" data-${attr}="${x}">${label(x)}</button>`).join("");
+const TABS=["sug","log","hist","prog"];
+const PARTS=["肩","腕","胸","腹","背","尻","脚"],LVS=[1,2,3,4];
+let data=load(KEY,[]);if(!Array.isArray(data))data=[];
+const save=()=>store(KEY,data)||toast("この環境では保存できません");
+let sets=[{w:"",r:""}];
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)}
+
+function tab(id){
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===id));
+ TABS.forEach(s=>$("#"+s).hidden=s!==id);
+ ({hist:renderHist,prog:renderProg,log:renderToday,sug:renderSug})[id]();
+ $("#hcbtn").hidden=id!=="hist";$("#mlist").hidden=true;
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+function renderNames(){$("#names").innerHTML=[...new Set(data.map(d=>d.name))].map(n=>`<option value="${esc(n)}">`).join("")}
+
+function renderSets(){
+ $("#sets").innerHTML=sets.map((s,i)=>`<div class="row"><span class="n">${i+1}</span>
+ <input type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg" aria-label="${i+1}セット目の重量(kg)" value="${s.w}" data-i="${i}" data-k="w">
+ <input type="number" inputmode="numeric" min="0" placeholder="回・分" aria-label="${i+1}セット目の回数" value="${s.r}" data-i="${i}" data-k="r">
+ <button class="btn go" data-start="${i}" aria-label="${i+1}セット目を完了して休憩を開始">完了</button>
+ <button class="btn x" data-del="${i}" aria-label="${i+1}セット目を削除">×</button></div>`).join("");
+}
+$("#sets").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null)sets[i][e.target.dataset.k]=e.target.value});
+$("#sets").addEventListener("click",e=>{if(e.target.dataset.start!=null){startTimer();return}const d=e.target.dataset.del;if(d==null)return;sets.splice(+d,1);if(!sets.length)sets=[{w:"",r:""}];renderSets()});
+$("#addset").onclick=()=>{const l=sets[sets.length-1];sets.push({w:l.w,r:l.r});renderSets()};
+
+const lastFor=n=>data.filter(d=>d.name===n).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0];
+$("#name").addEventListener("input",()=>{
+ const n=$("#name").value.trim(),l=n&&lastFor(n);
+ $("#prev").innerHTML=l?`前回(${l.date}): <b>${l.sets.map(s=>s.w+"kg×"+s.r).join(" / ")}</b>`:"";
+});
+
+$("#save").onclick=()=>{
+ const name=$("#name").value.trim(),date=$("#date").value;
+ const ok=sets.filter(s=>s.w!==""&&s.r!==""&&+s.r>0).map(s=>({w:+s.w,r:+s.r}));
+ if(!name){toast("種目名を入力してください");return}
+ if(!date){toast("日付を選んでください");return}
+ if(!ok.length){toast("重量と回数を入力してください");return}
+ data.push({id:Date.now(),date,name,sets:ok});save();
+ sets=[{w:"",r:""}];$("#name").value="";$("#prev").textContent="";
+ renderSets();renderNames();renderToday();toast("保存しました");
+};
+
+function card(d){
+ return `<div class="card"><div class="ex"><div><h3>${esc(d.name)}</h3>
+ <p class="sets">${d.sets.map(s=>`<span class="num">${s.w}</span>kg×<span class="num">${s.r}</span>`).join("　")}</p></div>
+ <button class="btn x" data-rm="${d.id}" aria-label="${esc(d.name)}を削除">×</button></div></div>`;
+}
+function renderToday(){
+ const d=$("#date").value,l=data.filter(x=>x.date===d);
+ $("#today").innerHTML=l.length?`<div class="day">${d} の記録</div>`+l.map(card).join(""):"";
+}
+$("#date").onchange=renderToday;
+
+function hc(day,l){
+ const p={date:day,workout:"筋力トレーニング",totalVolumeKg:Math.round(volume(l)),exercises:l.map(x=>({name:x.name,sets:x.sets.map(s=>s.w+"kg×"+s.r)}))};
+ return `<a class="btn" href="shortcuts://run-shortcut?name=${encodeURIComponent("ジムノート記録")}&input=text&text=${encodeURIComponent(JSON.stringify(p))}">ヘルスケアに書き込む</a>`;
+}
+function renderHist(){
+ const days=[...new Set(data.map(d=>d.date))].sort().reverse();
+ $("#hist").innerHTML=days.length?days.map(day=>{
+  const l=data.filter(d=>d.date===day);
+  return `<div class="day">${day}　<span class="hint">総ボリューム ${Math.round(volume(l)).toLocaleString()}kg</span></div>`+hc(day,l)+l.map(card).join("");
+ }).join(""):`<p class="empty">まだ記録がありません。「記録」から最初の種目を追加しましょう。</p>`;
+}
+document.addEventListener("click",e=>{
+ const d=e.target.dataset;
+ if(d.rm){data=data.filter(x=>x.id!=d.rm);save();renderToday();renderHist();renderNames()}
+ else if(d.hcinfo)$("#hcd").showModal();
+});
+$("#hcd").addEventListener("click",e=>{if(e.target.dataset.close||e.target===$("#hcd"))$("#hcd").close()});
+
+const LV={
+1:{n:"基礎・フォーム習得期",f:"全身法・週2〜3回",d:"大きな筋肉を中心に、マシンの使い方と正しいフォームを身につける段階です。",l:"あと2〜3回できる余裕を残す重さ（12〜15回 × 2〜3セット / 休憩60秒）",r:"12〜15",s:"2〜3"},
+2:{n:"筋力・体力アップ期",f:"全身法・週2〜3回",d:"レベル1の種目に背中の厚みや太もも裏のマシンを追加し、全身を網羅する段階です。",l:"10〜12回がギリギリできる重さ（10〜12回 × 3セット / 休憩60〜90秒）",r:"10〜12",s:"3"},
+3:{n:"ボディメイク・分割法導入期",f:"上半身／下半身・週3〜4回",d:"「上半身の日」と「下半身の日」に分け、部位ごとに深く刺激を入れる段階です。",l:"8〜12回で限界がくる重さ（8〜12回 × 3セット / 休憩90秒）",r:"8〜12",s:"3"},
+4:{n:"高強度・筋肥大特化期",f:"3分割法・週3〜5回",d:"「押す筋肉」「引く筋肉」「脚・お腹」の3つに分け、1部位あたりの種目数と重量を最大化する段階です。",l:"8〜10回で限界がくる重さ（8〜10回 × 3〜4セット / 休憩90〜120秒）",r:"8〜10",s:"3〜4"}};
+const SEED={
+1:["脚|レッグプレス|||膝とつま先を同じ向きにし、お尻が浮かない深さまで下ろす。","胸|チェストプレス|||グリップを胸の真ん中の高さに合わせ、肩甲骨を寄せて押す。","背|ラットプルダウン|||胸を張り、バーを鎖骨に向かって引き下ろす。","肩|ショルダープレス|||腰を反らさず背もたれに密着させ、真上に押し上げる。","腹|アブドミナルクランチ|||腕で引かず、おへそを覗き込むように背中を丸める。"],
+2:["脚|レッグプレス|||重さを少し増やし、下ろす動作をゆっくり（2〜3秒かけて）行う。","脚|レッグカール|||膝の位置とマシンの回転軸を合わせ、かかとをお尻に引き寄せる。","胸|チェストプレス|||肘が肩より上がりすぎないよう、脇を少し締めて押し出す。","背|ラットプルダウン|||肩がすくまないよう、肩甲骨を下げながら引く。","背|シーテッドロウ|||背筋を伸ばし、肘を後ろに引いて肩甲骨を中央に寄せる。","肩|ショルダープレス|||下ろすときは耳の横あたりまでコントロールして戻す。","腹|アブドミナルクランチ|||息を吐き切りながら収縮させ、1秒キープしてから戻す。"],
+3:["胸|チェストプレス|||胸を張ったまま押し出し、戻すときに胸のストレッチを感じる。","胸|ペックフライ|||肘を軽く曲げたまま固定し、大きな木を抱えるように閉じる。","背|ラットプルダウン|||小指側でバーを握る意識で引くと背中に効きやすい。","背|シーテッドロウ|||体を前後に大きく揺らさず、背中の筋肉だけで引く。","肩|ショルダープレス|||肘を伸ばし切る手前で止め、負荷を逃がさない。","腕|ケーブルプレスダウン|||脇を体側に固定したまま、肘から先だけを動かして押し下げる。","脚|レッグプレス|||足幅を肩幅より少し広めにするとお尻にも効きやすくなる。","脚|レッグエクステンション|||膝を伸ばし切ったところで1秒止め、太もも前に力を入れる。","脚|レッグカール|||お尻がシートから浮かないよう、グリップをしっかり握る。","尻|ヒップアブダクション|||上体を少し前傾させると中殿筋（お尻の上部）に強く効く。","腹|アブドミナルクランチ|12〜15||重さを少し増やし、12〜15回で限界がくる設定にする。","腹|ロータリートーソ|||下半身を固定し、みぞおちから上をひねるように動かす。"],
+4:["胸|スミスマシン・ベンチプレス|8〜10|3〜4|胸全体・高重量","胸|インクライン・チェストプレス|10〜12|3|胸の上部","胸|ペックフライ|12〜15|3|胸の内側","肩|ショルダープレス|8〜10|3|肩・前部・中部","肩|リアデルト（ペックフライ逆向き）|12〜15|3|肩・後部","腕|ケーブルプレスダウン|10〜12|3|上腕三頭筋","背|アシストチンニング（懸垂マシン）|8〜10|3〜4|背中全体","背|ラットプルダウン・狭めグリップ|10〜12|3|広背筋下部","背|シーテッドロウ|10〜12|3|僧帽筋・広背筋","背|バックエクステンション（背筋台）|12〜15|3|脊柱起立筋・腰回り","腕|アームカールマシン|10〜12|3|上腕二頭筋・力こぶ","脚|スミスマシン・スクワット|8〜10|3〜4|下半身全体・高重量","脚|レッグプレス|10〜12|3|大腿四頭筋・大殿筋","脚|レッグエクステンション|12〜15|3|大腿四頭筋・仕上げ","脚|レッグカール|10〜12|3|ハムストリングス","脚|カーフレイズ|15〜20|3|ふくらはぎ","腹|アブドミナルクランチ|15|3|腹筋全体","腹|ロータリートーソ|15|3|腹筋全体"]};
+const seed=()=>Object.entries(SEED).flatMap(([l,rows])=>rows.map((r,i)=>{const[part,name,rep,set,tip]=r.split("|");return{id:"d"+l+"-"+i,part,lv:+l,name,rep:rep||LV[l].r,set:set||LV[l].s,tip}}));
+const saveMenu=()=>store(MKEY,menu);
+let menu=load(MKEY,null);
+if(!Array.isArray(menu))menu=seed();
+{const PM={"お尻":"尻","お腹":"腹","背中":"背"};let changed=false;
+ menu=menu.map(m=>{const part=PM[m.part]||m.part,lv=m.lv||1;if(part!==m.part||lv!==m.lv)changed=true;return{...m,part,lv}});
+ if(changed)saveMenu()}
+
+const partOf=n=>{const m=menu.find(x=>x.name===n);return m?m.part:"その他"};
+let pm=iso(new Date()).slice(0,7);
+function renderProg(){
+ const[y,m]=pm.split("-"),days={};
+ $("#mlabel").textContent=y+"年"+(+m)+"月";
+ data.forEach(d=>{if(d.date.slice(0,7)===pm){const p=partOf(d.name);(days[p]=days[p]||new Set()).add(d.date)}});
+ const ps=[...PARTS,...(days["その他"]?["その他"]:[])];
+ const cnt=p=>days[p]?days[p].size:0,max=Math.max(1,...ps.map(cnt));
+ $("#pbody").innerHTML=ps.map(p=>`<div class="bar"><span class="bl">${p}</span><div class="bt"><div class="bf" style="width:${cnt(p)/max*100}%"></div></div><span class="num bn">${cnt(p)}回</span></div>`).join("")+`<p class="hint">回数は、その部位の種目を記録した日数です。</p>`;
+}
+const shiftM=n=>{const[y,m]=pm.split("-").map(Number),d=new Date(y,m-1+n,1);pm=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");renderProg()};
+$("#mprev").onclick=()=>shiftM(-1);$("#mnext").onclick=()=>shiftM(1);
+
+let TD=load(RKEY,90);if(![60,90,120,180].includes(TD))TD=90;
+let endAt=0,tick=null,ac=null;
+const tdisp=$("#tdisp"),tbar=$("#tbar"),tlab=$("#tlab"),getAC=()=>ac||(ac=new(window.AudioContext||window.webkitAudioContext)());
+const show=ms=>{const s=Math.max(0,Math.ceil(ms/1000));tdisp.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function idle(){endAt=0;clearInterval(tick);tick=null;tbar.className="tbar";tlab.textContent="休憩";show(TD*1000)}
+function beep(){try{[0,.25,.5].forEach(t=>{const a=getAC(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.15)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
+function run(){const left=endAt-Date.now();if(left<=0){clearInterval(tick);tick=null;endAt=0;show(0);tbar.className="tbar done";tlab.textContent="休憩終了";beep();return}show(left)}
+function startTimer(){try{getAC().resume()}catch(e){}
+ endAt=Date.now()+TD*1000;tbar.className="tbar run";tlab.textContent="休憩中";clearInterval(tick);tick=setInterval(run,250);run()}
+$("#tsel").onchange=e=>{TD=+e.target.value;store(RKEY,TD);if(!endAt)idle()};
+$("#tplus").onclick=()=>{if(endAt){endAt+=30000;run()}};
+$("#treset").onclick=idle;
+document.addEventListener("visibilitychange",()=>{if(endAt)run()});
+
+let fp=[],fl=1,openLv=0;
+function renderSug(){
+ $("#pchips").innerHTML=chips(PARTS,"p",p=>fp.includes(p));
+ $("#lchips").innerHTML=chips(LVS,"l",l=>l===fl,l=>"レベル"+l);
+ const list=menu.filter(m=>m.lv===fl&&fp.includes(m.part)&&!m.off);
+ $("#slist").innerHTML=!fp.length?"":list.length?list.map(m=>`<div class="card"><h3>${esc(m.name)}</h3><p class="sets">${esc(m.part)}　${spec(m)}</p>${m.tip?`<p class="tip">${esc(m.tip)}</p>`:""}<button class="btn main" data-rec="${esc(m.id)}">決定</button></div>`).join(""):`<p class="empty">この条件の種目がありません。下の登録欄から追加できます。</p>`;
+ $("#lvb").innerHTML=LVS.map(l=>`<button class="lvb" aria-expanded="${openLv===l}" data-lv="${l}">レベル${l}</button>`).join("");
+ const L=LV[openLv];
+ $("#lvd").innerHTML=L?`<div class="card"><h3>レベル${openLv}：${L.n}（${L.f}）</h3><p>${L.d}</p><p class="hint"><b>目標負荷：</b>${L.l}</p></div>`:"";
+}
+function record(m){
+ if(!m)return;
+ const n=m.set.match(/\d+/g)||["3"],r=(m.rep.match(/\d+/g)||[""])[0],l=lastFor(m.name),w=l?l.sets[0].w:"";
+ sets=Array.from({length:+n[n.length-1]},()=>({w,r}));
+ $("#name").value=m.name;renderSets();$("#name").dispatchEvent(new Event("input"));tab("log");toast("提案を入力しました");
+}
+$("#sug").addEventListener("click",e=>{
+ const d=e.target.dataset;
+ if(d.p)fp=toggle(fp,d.p);
+ else if(d.l)fl=+d.l;
+ else if(d.lv)openLv=openLv===+d.lv?0:+d.lv;
+ else if(d.rec){record(menu.find(x=>x.id===d.rec));return}
+ else if(d.mlist){showMenu();return}
+ else return;
+ renderSug();
+});
+
+const mOpt=(a,s)=>a.map(o=>`<option${o===s?" selected":""}>${o}</option>`).join("");
+function formHtml(pre,m={}){
+ const fld=(f,label,html)=>`<div><label for="${pre}-${f}">${label}</label>${html}</div>`;
+ const inp=(f,ph)=>`<input id="${pre}-${f}" data-f="${f}" value="${esc(m[f]??"")}" placeholder="${ph}" autocomplete="off">`;
+ const lvOpts=LVS.map(i=>`<option value="${i}"${i===(m.lv||1)?" selected":""}>レベル${i}</option>`).join("");
+ return `<div class="f2">${fld("part","部位",`<select id="${pre}-part" data-f="part">${mOpt(PARTS,m.part)}</select>`)}${fld("lv","表示するレベル",`<select id="${pre}-lv" data-f="lv">${lvOpts}</select>`)}</div>
+<div class="fld">${fld("name","種目(マシン)",inp("name","例: ケーブルロウ"))}</div>
+<div class="f2 fld">${fld("rep","回数・分(任意)",inp("rep","例: 10〜12"))}${fld("set","セット数(任意)",inp("set","例: 3"))}</div>
+<div class="fld">${fld("tip","フォームのポイント(任意)",inp("tip","例: 肘を後ろに引く"))}</div>`;
+}
+const readForm=root=>{
+ const g=f=>root.querySelector(`[data-f="${f}"]`).value.trim(),lv=+g("lv"),L=LV[lv];
+ return{part:g("part"),lv,name:g("name"),rep:g("rep")||L.r,set:g("set")||L.s,tip:g("tip")};
+};
+$("#madd").onclick=()=>{
+ const f=readForm($("#mform"));
+ if(!f.name){toast("種目名を入力してください");return}
+ menu.push({id:"u"+Date.now(),...f});saveMenu();
+ $("#mform").innerHTML=formHtml("m",{part:f.part,lv:f.lv});
+ if(fp.length&&!fp.includes(f.part))fp=[...fp,f.part];
+ fl=f.lv;renderSug();toast("登録しました");
+};
+
+function showMenu(){TABS.forEach(s=>$("#"+s).hidden=true);$("#mlist").hidden=false;$("#hcbtn").hidden=true;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected","false"));renderMenu();window.scrollTo(0,0)}
+let mp=[],me=null;
+function mcard(m){
+ const mine=m.id[0]==="u",id=esc(m.id);
+ if(me===m.id)return `<div class="card mine" data-id="${id}">${formHtml("e",m)}<div class="mact"><button class="btn main" data-msave="${id}">保存</button><button class="btn" data-mcancel="1">キャンセル</button><button class="btn" data-mdelete="${id}">削除</button></div></div>`;
+ return `<div class="card${mine?" mine":""}${m.off?" dim":""}"><div class="ex c"><h3>${esc(m.name)}</h3><div class="acts">${mine?`<button class="sw" data-medit="${id}" aria-label="${esc(m.name)}を編集">✍</button>`:""}<button class="sw" aria-pressed="${!m.off}" data-tg="${id}" aria-label="${esc(m.name)}の表示切り替え">${m.off?"OFF":"ON"}</button></div></div><p class="sets">レベル${m.lv}　${spec(m)}</p>${m.tip?`<p class="tip">${esc(m.tip)}</p>`:""}</div>`;
+}
+function renderMenu(){
+ $("#mchips").innerHTML=chips(PARTS,"mp",p=>mp.includes(p));
+ $("#mbody").innerHTML=PARTS.filter(p=>mp.includes(p)).map(p=>{
+  const l=menu.filter(m=>m.part===p).sort((a,b)=>a.lv-b.lv);
+  return l.length?`<div class="day">${p}</div>`+l.map(mcard).join(""):"";
+ }).join("");
+}
+$("#mlist").addEventListener("click",e=>{
+ const d=e.target.dataset;
+ if(d.mback){tab("sug");window.scrollTo(0,0);return}
+ if(d.mp)mp=toggle(mp,d.mp);
+ else if(d.tg){const m=menu.find(x=>x.id===d.tg);if(m){m.off=!m.off;saveMenu()}}
+ else if(d.medit)me=d.medit;
+ else if(d.mcancel)me=null;
+ else if(d.mdelete){menu=menu.filter(x=>x.id!==d.mdelete);me=null;saveMenu()}
+ else if(d.msave){
+  const f=readForm(e.target.closest("[data-id]"));
+  if(!f.name){toast("種目名を入力してください");return}
+  Object.assign(menu.find(x=>x.id===d.msave),f);
+  if(!mp.includes(f.part))mp=[...mp,f.part];
+  me=null;saveMenu();
+ }else return;
+ renderMenu();
+});
+
+{let sx=0,sy=0,ok=false;
+ document.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=e.touches.length===1&&!e.target.closest("input,select,dialog")},{passive:true});
+ document.addEventListener("touchend",e=>{
+  if(!ok||$("#hcd").open)return;
+  const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const cur=TABS.findIndex(id=>!$("#"+id).hidden);
+  if(cur<0)return;
+  const n=cur+(dx<0?1:-1);
+  if(n>=0&&n<TABS.length){tab(TABS[n]);window.scrollTo(0,0)}
+ },{passive:true});
+}
+
+$("#tsel").value=TD;
+$("#mform").innerHTML=formHtml("m");
+idle();
+$("#date").value=iso(new Date());
+renderNames();renderSets();renderToday();
+</script>
+</body>
+</html>
